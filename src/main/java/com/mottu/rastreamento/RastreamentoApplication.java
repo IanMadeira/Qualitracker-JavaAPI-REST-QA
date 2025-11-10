@@ -11,3 +11,4 @@ public class RastreamentoApplication {
 		SpringApplication.run(RastreamentoApplication.class, args);
 	}
 }
+
