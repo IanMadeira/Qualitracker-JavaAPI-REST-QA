@@ -1,0 +1,312 @@
+{
+  "info": {
+    "name": "Mottu API - Testes Automatizados",
+    "_postman_id": "f0a1dfb6-2e51-4f3e-a2a2-5b1d1b9ef7c1",
+    "description": "Coleção com cenários automatizados via Postman para validar as principais operações das APIs de sensores e motos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{username}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{password}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "sensorLocalizacao",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "sensorId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "motoIdentificador",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "motoModelo",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "motoId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. GET /api/motos sem autenticação deve retornar 401",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Deve retornar 401 sem autenticação\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/motos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "motos"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2. POST /api/sensores cria sensor válido",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const randomLetter = String.fromCharCode(65 + Math.floor(Math.random() * 26));",
+              "const randomColumn = Math.floor(Math.random() * 90) + 1;",
+              "const localizacao = `Setor ${randomLetter} - Coluna ${randomColumn}`;",
+              "pm.collectionVariables.set(\"sensorLocalizacao\", localizacao);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Deve retornar 200 ao criar sensor\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const body = pm.response.json();",
+              "",
+              "pm.test(\"Resposta possui id do sensor\", function () {",
+              "    pm.expect(body).to.have.property(\"id\");",
+              "});",
+              "",
+              "pm.collectionVariables.set(\"sensorId\", body.id);",
+              "",
+              "pm.test(\"Localização retornada corresponde à enviada\", function () {",
+              "    pm.expect(body.localizacao).to.eql(pm.collectionVariables.get(\"sensorLocalizacao\"));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "name": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"localizacao\": \"{{sensorLocalizacao}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/sensores",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "sensores"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3. POST /api/motos cria moto vinculada ao sensor",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const randomNumber = Math.floor(Math.random() * 900) + 100;",
+              "const identificador = `UWB${String(randomNumber).padStart(3, '0')}`;",
+              "const modelo = `Moto Teste ${randomNumber}`;",
+              "pm.collectionVariables.set(\"motoIdentificador\", identificador);",
+              "pm.collectionVariables.set(\"motoModelo\", modelo);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Deve retornar 201 ao cadastrar moto\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "const body = pm.response.json();",
+              "",
+              "pm.collectionVariables.set(\"motoId\", body.id);",
+              "",
+              "pm.test(\"Identificador UWB retornado corresponde ao enviado\", function () {",
+              "    pm.expect(body.identificadorUWB).to.eql(pm.collectionVariables.get(\"motoIdentificador\"));",
+              "});",
+              "",
+              "pm.test(\"Status inicial da moto é DISPONIVEL\", function () {",
+              "    pm.expect(body.status).to.eql(\"DISPONIVEL\");",
+              "});",
+              "",
+              "pm.test(\"Sensor vinculado retorna localização esperada\", function () {",
+              "    pm.expect(body.sensorLocalizacao).to.eql(pm.collectionVariables.get(\"sensorLocalizacao\"));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "name": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"modelo\": \"{{motoModelo}}\",\n    \"cor\": \"Preta\",\n    \"identificadorUWB\": \"{{motoIdentificador}}\",\n    \"sensorId\": {{sensorId}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/motos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "motos"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4. GET /api/motos/{id} consulta moto criada",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Deve retornar 200 ao consultar moto por ID\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const body = pm.response.json();",
+              "",
+              "pm.test(\"ID retornado corresponde ao armazenado\", function () {",
+              "    pm.expect(body.id).to.eql(Number(pm.collectionVariables.get(\"motoId\")));",
+              "});",
+              "",
+              "pm.test(\"Identificador UWB permanece o mesmo\", function () {",
+              "    pm.expect(body.identificadorUWB).to.eql(pm.collectionVariables.get(\"motoIdentificador\"));",
+              "});",
+              "",
+              "pm.test(\"Sensor vinculado continua disponível\", function () {",
+              "    pm.expect(body.sensorLocalizacao).to.eql(pm.collectionVariables.get(\"sensorLocalizacao\"));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/motos/{{motoId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "motos",
+            "{{motoId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "5. DELETE /api/motos/{id} exclui moto criada",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Deve retornar 204 ao excluir moto\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/motos/{{motoId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "motos",
+            "{{motoId}}"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
+

@@ -217,6 +217,19 @@ spring:
 
 ---
 
+## 🧪 Testes Automatizados com Postman
+
+- Importe a coleção `postman/Mottu API.postman_collection.json` no Postman.
+- Importe também o ambiente `postman/Mottu API - Local.postman_environment.json` e selecione-o antes de executar.
+- Inicie a API localmente em `http://localhost:8080` para que os testes consigam autenticar via Basic (`admin` / `admin123`).
+- Execute a coleção pelo **Runner** do Postman; os cinco cenários cobrem autenticação, criação de sensor, criação, consulta e exclusão de moto.
+- Opcional: rode via Newman após instalar globalmente (`npm install -g newman`):
+  ```
+  newman run "postman/Mottu API.postman_collection.json" -e "postman/Mottu API - Local.postman_environment.json"
+  ```
+
+---
+
 ## 📱 Integração com o App Mobile
 
 ### Repositório:
